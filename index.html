@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Abeed 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+  text-align: center;
+}
+
+header {
+  font-size: 2.8rem;
+  font-weight: bold;
+  padding: 20px;
+}
+
+#countdown {
+  font-size: 1.4rem;
+  margin-bottom: 15px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  max-width: 550px;
+  margin: auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+img {
+  width: 100%;
+  border-radius: 15px;
+  margin-top: 10px;
+}
+
+button {
+  margin: 10px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #ff4d6d;
+  color: white;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e63950;
+}
+
+.locked {
+  color: red;
+  font-weight: bold;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>🎂 Abeed 💖</header>
+<div id="countdown"></div>
+
+<div class="card">
+  <h2 id="dayTitle"></h2>
+  <p id="message"></p>
+  <img id="photo" src="" alt="memory">
+
+  <div id="secret"></div>
+
+  <button onclick="celebrate()">🎊 Surprise</button><br>
+
+  <button onclick="prevDay()">⬅</button>
+  <button onclick="nextDay()">➡</button>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<audio id="cheer" src="https://www.soundjay.com/human/cheering-01.mp3"></audio>
+<audio id="music" src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" autoplay loop></audio>
+
+<script>
+// ---------------- COUNTDOWN ----------------
+function getNextBirthday() {
+  let now = new Date();
+  let year = now.getFullYear();
+  let bday = new Date(year, 4, 4);
+
+  if (now > bday) bday = new Date(year + 1, 4, 4);
+  return bday;
+}
+
+function updateCountdown() {
+  let now = new Date();
+  let diff = getNextBirthday() - now;
+
+  let d = Math.floor(diff / (1000*60*60*24));
+  let h = Math.floor((diff/(1000*60*60))%24);
+  let m = Math.floor((diff/(1000*60))%60);
+  let s = Math.floor((diff/1000)%60);
+
+  document.getElementById("countdown").innerText =
+    `⏳ ${d}d ${h}h ${m}m ${s}s until your birthday 💖`;
+}
+setInterval(updateCountdown,1000);
+
+// ---------------- 31 PERSONAL MESSAGES ----------------
+let day = 1;
+
+const messages = [
+"You make my world brighter 🌸",
+"You are my peace 🕊️",
+"You are magic ✨",
+"🎂 HAPPY BIRTHDAY MY LOVE ❤️",
+"You are my safe place 🤍",
+"You make everything beautiful 🌷",
+"You are unforgettable 💫",
+"You are my favorite person 💖",
+"You bring me happiness 🌼",
+"You are pure gold 💛",
+"You heal me 🌿",
+"You are my strength 💪",
+"You are my calm 🌙",
+"You are sunshine ☀️",
+"You are my dream 💭",
+"You are my home 🏡",
+"You are everything 💕",
+"You are rare 💎",
+"You are my smile 😊",
+"You are my peace again 🤍",
+"You are my world 🌍",
+"You are special always 🌹",
+"You are deeply loved ❤️",
+"You are my forever ♾️",
+"You are my comfort 🧸",
+"You are my happiness 🌈",
+"You are my story 📖",
+"You are my heart 💓",
+"You are my life 💫",
+"You are my always 💍",
+"Ending May with love — you are everything 💖"
+];
+
+// Replace these with YOUR real photos
+const photos = Array(31).fill("https://via.placeholder.com/400x250.png?text=Your+Photo");
+
+// ---------------- RENDER ----------------
+function render(){
+  document.getElementById("dayTitle").innerText = `May ${day}`;
+  document.getElementById("message").innerText = messages[day-1];
+  document.getElementById("photo").src = photos[day-1];
+
+  // SECRET LOCK
+  let today = new Date();
+  let isBirthday = today.getDate() === 4 && today.getMonth() === 4;
+
+  if(day === 4){
+    if(isBirthday){
+      document.getElementById("secret").innerHTML =
+        "💌 SECRET: You are the best thing that ever happened to me. I love you endlessly ❤️";
+    } else {
+      document.getElementById("secret").innerHTML =
+        "<span class='locked'>🔒 Unlocks on May 4</span>";
+    }
+  } else {
+    document.getElementById("secret").innerHTML = "";
+  }
+}
+
+function nextDay(){
+  day = day === 31 ? 1 : day+1;
+  render();
+}
+
+function prevDay(){
+  day = day === 1 ? 31 : day-1;
+  render();
+}
+
+render();
+
+// ---------------- CONFETTI ----------------
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confetti = [];
+
+function celebrate(){
+  document.getElementById("cheer").play();
+
+  confetti = [];
+  for(let i=0;i<200;i++){
+    confetti.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*6+2,
+      d: Math.random()*5
+    });
+  }
+
+  animate();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  confetti.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = `hsl(${Math.random()*360},100%,50%)`;
+    ctx.fill();
+
+    p.y += p.d;
+    if(p.y > canvas.height) p.y = 0;
+  });
+
+  requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
